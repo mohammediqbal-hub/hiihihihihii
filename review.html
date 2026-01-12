@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>HabitPro | Feedback & Reviews</title>
+    
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root[data-theme='dark'] {
+            --primary: #7c3aed;
+            --bg-body: #060813;
+            --card-bg: #111827;
+            --text-main: #f8fafc;
+            --text-dim: #94a3b8;
+            --border: rgba(255, 255, 255, 0.08);
+            --glow: rgba(124, 58, 237, 0.4);
+        }
+
+        :root[data-theme='light'] {
+            --primary: #7c3aed;
+            --bg-body: #f8faff;
+            --card-bg: #ffffff;
+            --text-main: #1a1a1a;
+            --text-dim: #64748b;
+            --border: rgba(0, 0, 0, 0.1);
+            --glow: rgba(124, 58, 237, 0.2);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; transition: background 0.3s, color 0.3s; }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: var(--bg-body);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        /* Responsive Navbar */
+        .top-nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+            z-index: 1000;
+        }
+
+        .nav-side { display: flex; gap: 10px; align-items: center; }
+
+        .nav-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-dim);
+            text-decoration: none;
+        }
+
+        .nav-icon:hover, .nav-icon.active {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 0 15px var(--glow);
+        }
+
+        .user-pic {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            border: 2px solid var(--primary);
+            object-fit: cover;
+        }
+
+        /* Review Card */
+        .card {
+            width: 100%;
+            max-width: 450px;
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 28px;
+            border: 1px solid var(--border);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+            text-align: center;
+            margin-top: 60px;
+        }
+
+        h1 { font-size: 1.7rem; font-weight: 800; margin-bottom: 8px; }
+        .subtitle { color: var(--text-dim); font-size: 0.9rem; margin-bottom: 25px; }
+
+        /* Star Rating System */
+        .stars {
+            display: flex;
+            flex-direction: row-reverse;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+        .stars input { display: none; }
+        .stars label { cursor: pointer; color: var(--text-dim); opacity: 0.3; transition: 0.2s; }
+        .stars label i { width: 32px; height: 32px; }
+        .stars input:checked ~ label,
+        .stars label:hover,
+        .stars label:hover ~ label { color: #f59e0b; opacity: 1; }
+
+        /* Form Inputs */
+        .group { text-align: left; margin-bottom: 18px; }
+        label { display: block; margin-bottom: 6px; font-weight: 600; font-size: 0.85rem; }
+        textarea {
+            width: 100%;
+            background: rgba(124, 58, 237, 0.05);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 14px;
+            color: var(--text-main);
+            font-family: inherit;
+            resize: none;
+            outline: none;
+        }
+        textarea:focus { border-color: var(--primary); background: rgba(124, 58, 237, 0.1); }
+
+        .submit-btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, var(--primary), #ec4899);
+            color: white;
+            border: none;
+            border-radius: 14px;
+            font-weight: 800;
+            font-size: 1rem;
+            cursor: pointer;
+            box-shadow: 0 10px 20px var(--glow);
+        }
+
+        .submit-btn:hover { transform: translateY(-2px); }
+        .submit-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        .back { margin-top: 20px; display: block; color: var(--text-dim); text-decoration: none; font-size: 0.85rem; }
+    </style>
+</head>
+<body>
+
+    <nav class="top-nav">
+        <a href="index.html" class="nav-icon"><i data-lucide="arrow-left"></i></a>
+        <div class="nav-side">
+            <a href="contact.html" class="nav-icon"><i data-lucide="message-circle"></i></a>
+            <a href="review.html" class="nav-icon active"><i data-lucide="star"></i></a>
+            <img id="nav-pic" src="https://ui-avatars.com/api/?name=User" class="user-pic">
+        </div>
+    </nav>
+
+    <div class="card">
+        <h1>Share Your Review</h1>
+        <p class="subtitle">Tell us what you love and what we can improve!</p>
+
+        <form id="reviewForm" action="https://formspree.io/f/mpqqzzlk" method="POST">
+            <input type="hidden" name="_subject" value="New Website Feedback!">
+            <input type="hidden" name="_next" value="index.html?submitted=true">
+            <input type="hidden" name="user_name" id="user-name">
+            <input type="hidden" name="user_email" id="user-email">
+
+            <div class="stars">
+                <input type="radio" id="s5" name="stars" value="5" required><label for="s5"><i data-lucide="star"></i></label>
+                <input type="radio" id="s4" name="stars" value="4"><label for="s4"><i data-lucide="star"></i></label>
+                <input type="radio" id="s3" name="stars" value="3"><label for="s3"><i data-lucide="star"></i></label>
+                <input type="radio" id="s2" name="stars" value="2"><label for="s2"><i data-lucide="star"></i></label>
+                <input type="radio" id="s1" name="stars" value="1"><label for="s1"><i data-lucide="star"></i></label>
+            </div>
+
+            <div class="group">
+                <label>What should we improve or remove?</label>
+                <textarea name="improvements" rows="3" placeholder="Be honest..." required></textarea>
+            </div>
+
+            <div class="group">
+                <label>What should we add?</label>
+                <textarea name="additions" rows="3" placeholder="New features?"></textarea>
+            </div>
+
+            <button type="submit" id="submitBtn" class="submit-btn">Send My Review</button>
+        </form>
+
+        <a href="index.html" class="back">Return to Dashboard</a>
+    </div>
+
+    <script>
+        // Sync Everything on Load
+        window.addEventListener('load', () => {
+            // Theme Sync
+            const currentTheme = localStorage.getItem('hp_theme') || 'dark';
+            document.documentElement.setAttribute('data-theme', currentTheme);
+
+            // Profile Pic Sync
+            const savedPic = localStorage.getItem('hp_pic');
+            if(savedPic) document.getElementById('nav-pic').src = savedPic;
+
+            // User Data Sync (For Gmail)
+            document.getElementById('user-name').value = localStorage.getItem('hp_name') || 'Anonymous';
+            document.getElementById('user-email').value = localStorage.getItem('hp_email') || 'No Email';
+
+            lucide.createIcons();
+        });
+
+        // Confetti on Star Click
+        document.querySelectorAll('.stars label').forEach(star => {
+            star.addEventListener('click', () => {
+                confetti({
+                    particleCount: 50,
+                    spread: 70,
+                    origin: { y: 0.8 },
+                    colors: ['#7c3aed', '#f59e0b']
+                });
+            });
+        });
+
+        // Form Animation
+        document.getElementById('reviewForm').onsubmit = function() {
+            const btn = document.getElementById('submitBtn');
+            btn.disabled = true;
+            btn.innerText = "Sending to Provider...";
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>HabitPro | Home</title>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root[data-theme='dark'] {
+            --primary: #7c3aed;
+            --bg-body: #060813;
+            --sidebar-bg: #111827;
+            --card-bg: #111827;
+            --text-main: #f8fafc;
+            --text-dim: #94a3b8;
+            --border: rgba(255, 255, 255, 0.08);
+        }
+
+        :root[data-theme='light'] {
+            --primary: #7c3aed;
+            --bg-body: #f8faff;
+            --sidebar-bg: #ffffff;
+            --card-bg: #ffffff;
+            --text-main: #1a1a1a;
+            --text-dim: #64748b;
+            --border: rgba(0, 0, 0, 0.05);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: var(--bg-body);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            overflow-x: hidden;
+        }
+
+        /* --- AUTH OVERLAY --- */
+        #auth-screen {
+            position: fixed; inset: 0; z-index: 9999;
+            display: flex; align-items: center; justify-content: center;
+            background: var(--bg-body); 
+        }
+        .auth-card {
+            background: var(--card-bg); border: 1px solid var(--border);
+            padding: 40px; border-radius: 32px; width: 90%; max-width: 380px; text-align: center;
+        }
+
+        /* --- MOBILE PFP --- */
+        .mobile-pfp {
+            display: none;
+            position: fixed; top: 15px; left: 15px; z-index: 1100;
+        }
+        .mobile-pfp img {
+            width: 42px; height: 42px; border-radius: 12px;
+            border: 2px solid var(--primary); object-fit: cover;
+        }
+
+        /* --- SIDEBAR / BOTTOM NAV --- */
+        .sidebar {
+            width: 280px; background: var(--sidebar-bg);
+            display: flex; flex-direction: column; padding: 40px 20px;
+            position: fixed; height: 100vh; border-right: 1px solid var(--border); z-index: 1000;
+        }
+        .profile-section { text-align: center; margin-bottom: 30px; }
+        .user-logo { width: 80px; height: 80px; border-radius: 20px; object-fit: cover; border: 2px solid var(--primary); margin-bottom: 12px; }
+        
+        .nav-stack { display: flex; flex-direction: column; gap: 5px; flex-grow: 1; }
+        
+        .nav-item {
+            display: flex; align-items: center; gap: 15px; padding: 12px 20px;
+            text-decoration: none; color: var(--text-dim); font-weight: 700;
+            border-radius: 15px; transition: 0.2s; cursor: pointer;
+        }
+        .nav-item i { width: 22px; height: 22px; flex-shrink: 0; }
+        .nav-item:hover, .nav-item.active { background: rgba(124, 58, 237, 0.1); color: var(--primary); }
+        
+        .logout-btn-sidebar { 
+            color: #ef4444 !important; 
+            margin-top: auto; 
+            padding: 12px 20px;
+            border-top: 1px solid var(--border); 
+            display: flex; align-items: center; gap: 15px;
+            font-weight: 700; cursor: pointer;
+        }
+
+        /* --- MAIN CONTENT --- */
+        .main-content { margin-left: 280px; padding: 40px; width: 100%; }
+        .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 15px; margin: 25px 0; }
+        .stat-card { background: var(--card-bg); padding: 20px; border-radius: 24px; border: 1px solid var(--border); text-align: center; }
+
+        /* --- S20 ULTRA SPECIFIC RESPONSIVENESS --- */
+        @media (max-width: 1024px) {
+            .mobile-pfp { display: block; }
+            
+            .sidebar {
+                width: 100%; height: 70px; bottom: 0; top: auto; left: 0;
+                flex-direction: row; padding: 0; border-right: none; 
+                border-top: 1px solid var(--border);
+                background: var(--sidebar-bg);
+            }
+            .profile-section, .nav-label { display: none; }
+            
+            .nav-stack { 
+                flex-direction: row; width: 100%; height: 100%;
+                justify-content: space-around; align-items: center; 
+                padding: 0 5px;
+            }
+            
+            .nav-item { 
+                flex: 1; min-width: 0; height: 100%; 
+                justify-content: center; border-radius: 0; padding: 0;
+            }
+            .nav-item i { width: 24px; height: 24px; } 
+            
+            .logout-btn-sidebar { 
+                margin-top: 0; border-top: none; flex: 1; 
+                height: 100%; justify-content: center; padding: 0;
+                background: rgba(239, 68, 68, 0.05); /* Light red tint to find it easily */
+            }
+
+            .main-content { margin-left: 0; padding: 75px 15px 100px 15px; }
+            .header-section h1 { font-size: 2rem !important; }
+        }
+    
+    .icon-link {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 42px;
+        height: 42px;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        color: var(--text-dim);
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        text-decoration: none;
+    }
+
+    .icon-link:hover {
+        color: #fff;
+        background: var(--primary);
+        border-color: var(--primary);
+        box-shadow: 0 0 15px var(--glow);
+        transform: translateY(-2px);
+    }
+
+    .icon-link i {
+        width: 20px;
+        height: 20px;
+    }
+    /* Thank You Toast Styling */
+#thank-you-toast {
+    position: fixed;
+    bottom: -100px; /* Hidden state */
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--card-bg);
+    border: 2px solid var(--primary);
+    padding: 16px 28px;
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5), 0 0 20px var(--glow);
+    z-index: 10000;
+    transition: bottom 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+}
+
+#thank-you-toast.show {
+    bottom: 40px; /* Visible state */
+}
+
+.toast-check {
+    background: #10b981;
+    color: white;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+    </style>
+</head>
+<body>
+
+    <div id="auth-screen">
+        <div class="auth-card">
+            <h2 style="margin-bottom: 20px;">HabitPro Login</h2>
+            <input type="text" id="user-input" style="width:100%; padding:14px; margin-bottom:15px; border-radius:12px; border:1px solid var(--border); background:rgba(255,255,255,0.05); color:inherit;" placeholder="Enter Name">
+            <button onclick="login()" style="width:100%; padding:14px; background:var(--primary); color:white; border:none; border-radius:12px; font-weight:700; cursor:pointer;">Start Tracking</button>
+        </div>
+    </div>
+
+    <div class="mobile-pfp">
+        <img id="mobile-pfp-img" src="https://via.placeholder.com/150">
+    </div>
+
+    <aside class="sidebar">
+        <div class="profile-section">
+            <img id="sidebar-pfp" src="https://via.placeholder.com/150" class="user-logo">
+            <h3 id="sidebar-name">Champion</h3>
+        </div>
+        
+        <nav class="nav-stack">
+            <a href="index.html" class="nav-item active"><i data-lucide="layout-dashboard"></i><span class="nav-label">Dashboard</span></a>
+            <a href="habits.html" class="nav-item"><i data-lucide="check-circle-2"></i><span class="nav-label">Habits</span></a>
+            <a href="analytics.html" class="nav-item"><i data-lucide="flame"></i><span class="nav-label">Analytics</span></a>
+            <a href="history.html" class="nav-item"><i data-lucide="calendar-days"></i><span class="nav-label">History</span></a>
+            <a href="settings.html" class="nav-item"><i data-lucide="settings"></i><span class="nav-label">Settings</span></a>
+             <a href="motivation.html" class="nav-item"><i data-lucide="clapperboard"></i><span class="nav-label">Clips</span></a>
+            
+          
+            <div class="nav-actions" style="display: flex; gap: 12px; align-items: center; padding: 10px;">
+    <a href="contact.html" class="icon-link" title="Contact Provider">
+        <i data-lucide="message-square-text"></i>
+    </a>
+    
+    <a href="review.html" class="icon-link" title="Give Review">
+        <i data-lucide="star"></i>
+    </a>
+</div>  
+<div onclick="logout()" class="nav-item logout-btn-sidebar">
+                <i data-lucide="power"></i>
+                <span class="nav-label">Logout</span>
+            </div>
+        </nav>
+    </aside>
+
+    <main class="main-content">
+        <div class="header-section">
+            <h1>Daily <span style="color:var(--primary)">Grind</span></h1>
+            <p style="color:var(--text-dim);">Welcome back, <span id="display-user">Champion</span></p>
+        </div>
+
+        <div class="stat-grid">
+            <div class="stat-card">
+                <p style="font-size: 0.7rem; font-weight: 800; text-transform: uppercase;">Progress</p>
+                <h2 id="progress-val" style="color: var(--primary);">0%</h2>
+            </div>
+            <div class="stat-card">
+                <p style="font-size: 0.7rem; font-weight: 800; text-transform: uppercase;">Streak</p>
+                <h2 id="streak-count" style="color: #fbbf24;">🔥 0</h2>
+            </div>
+        </div>
+
+        <div id="habit-list"></div>
+    </main>
+
+<script>
+    const MASTER_KEY = 'habitPro_MasterData';
+
+    function syncAll() {
+        const theme = localStorage.getItem('hp_theme') || 'dark';
+        document.documentElement.setAttribute('data-theme', theme);
+        const loggedIn = localStorage.getItem('hp_logged_in');
+        document.getElementById('auth-screen').style.display = loggedIn ? 'none' : 'flex';
+
+        const name = localStorage.getItem('hp_name') || 'Champion';
+        const pic = localStorage.getItem('hp_pic') || 'https://via.placeholder.com/150';
+        
+        document.getElementById('sidebar-name').innerText = name;
+        document.getElementById('display-user').innerText = name.split(' ')[0];
+        document.getElementById('sidebar-pfp').src = pic;
+        document.getElementById('mobile-pfp-img').src = pic;
+        
+        lucide.createIcons();
+    }
+
+    function login() {
+        const val = document.getElementById('user-input').value.trim() || "Champion";
+        localStorage.setItem('hp_logged_in', 'true');
+        localStorage.setItem('hp_name', val);
+        syncAll();
+        renderDashboard();
+    }
+
+    function logout() {
+        if(confirm("Logout from HabitPro?")) {
+            localStorage.removeItem('hp_logged_in');
+            location.reload();
+        }
+    }
+
+    function renderDashboard() {
+        const habits = JSON.parse(localStorage.getItem(MASTER_KEY)) || [];
+        const list = document.getElementById('habit-list');
+        const today = new Date().toISOString().split('T')[0];
+
+        if (habits.length === 0) {
+            list.innerHTML = `<p style="text-align:center; padding:40px; opacity:0.5;">No habits active.</p>`;
+            return;
+        }
+
+        let done = 0;
+        list.innerHTML = habits.map(h => {
+            const isDone = h.history?.includes(today);
+            if(isDone) done++;
+            return `
+                <div style="background:var(--card-bg); padding:18px; border-radius:20px; border:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;">
+                    <span style="font-weight:700; ${isDone ? 'opacity:0.4; text-decoration:line-through' : ''}">${h.name}</span>
+                    <input type="checkbox" ${isDone ? 'checked' : ''} onchange="toggleHabit('${h.id}')" style="width:24px; height:24px; accent-color:var(--primary);">
+                </div>
+            `;
+        }).join('');
+
+        document.getElementById('progress-val').innerText = habits.length > 0 ? Math.round((done/habits.length)*100) + "%" : "0%";
+    }
+
+    function toggleHabit(id) {
+        let habits = JSON.parse(localStorage.getItem(MASTER_KEY));
+        const today = new Date().toISOString().split('T')[0];
+        const idx = habits.findIndex(h => h.id == id);
+        if(!habits[idx].history) habits[idx].history = [];
+        
+        if(habits[idx].history.includes(today)) {
+            habits[idx].history = habits[idx].history.filter(d => d !== today);
+        } else {
+            habits[idx].history.push(today);
+            confetti({ particleCount: 40, origin: { y: 0.8 } });
+        }
+        localStorage.setItem(MASTER_KEY, JSON.stringify(habits));
+        renderDashboard();
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        syncAll();
+        renderDashboard();
+    });
+
+    // Put this at the very end of your script section
+    function checkSubmission() {
+        const urlParams = new URLSearchParams(window.location.search);
+        
+        if (urlParams.get('submitted') === 'true') {
+            // Create the notification element
+            const toast = document.createElement('div');
+            toast.id = 'thank-you-toast';
+            toast.innerHTML = `
+                <div class="toast-check"><i data-lucide="check" style="width:16px; height:16px;"></i></div>
+                <div style="font-weight: 700; color: var(--text-main);">Success! Message Sent.</div>
+            `;
+            document.body.appendChild(toast);
+            
+            // Refresh icons for the new element
+            if(window.lucide) lucide.createIcons();
+
+            // Animate In
+            setTimeout(() => {
+                toast.classList.add('show');
+            }, 100);
+
+            // Animate Out after 4 seconds
+            setTimeout(() => {
+                toast.classList.remove('show');
+                // Clean the URL so it doesn't pop up again on refresh
+                const newURL = window.location.pathname;
+                window.history.replaceState({}, document.title, newURL);
+            }, 4000);
+        }
+    }
+
+    // Initialize on load
+    window.addEventListener('load', checkSubmission);
+
+    function triggerSuccessToast() {
+        // Look for ?submitted=true in the website address
+        const params = new URLSearchParams(window.location.search);
+        
+        if (params.has('submitted')) {
+            // 1. Create the notification element
+            const toast = document.createElement('div');
+            toast.id = 'thank-you-toast';
+            toast.className = 'show'; // Add the show class immediately
+            toast.innerHTML = `
+                <div class="toast-check"><i data-lucide="check-circle"></i></div>
+                <div style="font-weight: 700;">Action Successful! Thanks!</div>
+            `;
+            document.body.appendChild(toast);
+            
+            // 2. Refresh icons
+            if(window.lucide) lucide.createIcons();
+
+            // 3. Remove it after 4 seconds and clean the URL
+            setTimeout(() => {
+                toast.classList.remove('show');
+                // This removes "?submitted=true" from the bar so it doesn't pop up again
+                window.history.replaceState({}, document.title, window.location.pathname);
+            }, 4000);
+        }
+    }
+
+    // Run this as soon as the page loads
+    window.addEventListener('DOMContentLoaded', triggerSuccessToast);
+
+</script>
+</body>
+</html>

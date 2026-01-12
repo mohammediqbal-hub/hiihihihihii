@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HabitPro | Motivation Vault</title>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-body: #060813;
+            --bg-sidebar: #0f172a;
+            --text-main: #f8fafc;
+            --text-sub: #94a3b8;
+            --accent: #8b5cf6;
+            --accent-glow: rgba(139, 92, 246, 0.4);
+            --card-bg: #1e293b;
+            --border: rgba(255, 255, 255, 0.08);
+            --danger: #ef4444;
+            --success: #10b981;
+        }
+
+        [data-theme='light'] {
+            --bg-body: #f8faff;
+            --bg-sidebar: #ffffff;
+            --text-main: #1a1a1a;
+            --text-sub: #64748b;
+            --card-bg: #ffffff;
+            --border: rgba(0,0,0,0.05);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: var(--bg-body);
+            color: var(--text-main);
+            display: flex;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* === FLOATING MOBILE AVATAR === */
+        .mobile-top-nav {
+            display: none; 
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 1100;
+            pointer-events: none;
+        }
+
+        .floating-avatar {
+            width: 45px;
+            height: 45px;
+            border-radius: 14px;
+            border: 2px solid var(--accent);
+            object-fit: cover;
+            background: var(--card-bg);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+            animation: float-mini 3s ease-in-out infinite;
+            pointer-events: auto;
+        }
+
+        @keyframes float-mini {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+
+        /* === SIDEBAR SYSTEM === */
+        .sidebar {
+            width: 280px;
+            background: var(--bg-sidebar);
+            display: flex;
+            flex-direction: column;
+            padding: 40px 20px;
+            position: fixed;
+            height: 100vh;
+            border-right: 1px solid var(--border);
+            z-index: 2000; /* High Z-index to prevent video overlap */
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .profile-section {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .user-logo {
+            width: 85px;
+            height: 85px;
+            border-radius: 24px;
+            object-fit: cover;
+            border: 2px solid var(--accent);
+            padding: 3px;
+            margin-bottom: 12px;
+            animation: float 4s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .user-name-sidebar {
+            font-weight: 800;
+            font-size: 1.1rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .nav-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            flex-grow: 1;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 14px 18px;
+            text-decoration: none;
+            color: var(--text-sub);
+            font-weight: 600;
+            border-radius: 16px;
+            transition: 0.3s;
+            cursor: pointer;
+            position: relative;
+            z-index: 2001;
+        }
+
+        .nav-item:hover {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-main);
+        }
+
+        .nav-item.active {
+            background: rgba(139, 92, 246, 0.15);
+            color: var(--accent);
+        }
+
+        .nav-item i { width: 22px; height: 22px; }
+
+        .logout-btn {
+            color: var(--danger) !important;
+            margin-top: auto; 
+            border-top: 1px solid var(--border);
+            padding-top: 20px;
+            border-radius: 0;
+        }
+        
+        .logout-btn:hover {
+            background: rgba(239, 68, 68, 0.08) !important;
+        }
+
+        /* === MAIN CONTENT === */
+        .main-content {
+            flex: 1;
+            margin-left: 280px;
+            padding: 60px 40px;
+            transition: all 0.4s;
+            z-index: 1;
+        }
+
+        .page-header h1 {
+            font-size: 2.8rem;
+            font-weight: 900;
+            margin-bottom: 10px;
+            letter-spacing: -1.5px;
+        }
+
+        /* === VIDEO GRID === */
+        .video-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 25px;
+            margin-top: 40px;
+        }
+
+        .video-card {
+            background: var(--card-bg);
+            border-radius: 24px;
+            padding: 12px;
+            border: 1px solid var(--border);
+            transition: 0.3s;
+            position: relative;
+        }
+
+        .video-card:hover {
+            transform: translateY(-8px);
+            border-color: var(--accent);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.2);
+        }
+
+        .iframe-wrapper {
+            width: 100%;
+            aspect-ratio: 16/9;
+            border-radius: 16px;
+            overflow: hidden;
+            background: #000;
+            position: relative;
+            z-index: 2;
+        }
+
+        .iframe-wrapper iframe { width: 100%; height: 100%; border: none; }
+
+        .video-details { padding: 15px 10px; }
+
+        .video-tag {
+            font-size: 0.7rem;
+            font-weight: 800;
+            color: var(--accent);
+            text-transform: uppercase;
+            background: rgba(139, 92, 246, 0.1);
+            padding: 4px 10px;
+            border-radius: 8px;
+        }
+
+        .video-title {
+            font-size: 1rem;
+            font-weight: 700;
+            margin-top: 10px;
+            line-height: 1.4;
+        }
+
+        /* === MOBILE RESPONSIVE === */
+        @media (max-width: 1000px) {
+            .mobile-top-nav { display: block; }
+
+            .sidebar {
+                width: 100%;
+                height: 75px;
+                bottom: 0;
+                top: auto;
+                left: 0;
+                flex-direction: row;
+                padding: 0 10px;
+                border-right: none;
+                border-top: 1px solid var(--border);
+                border-radius: 20px 20px 0 0;
+                z-index: 3000; /* Ensure it stays above everything on mobile */
+            }
+
+            .profile-section, .nav-label { display: none; }
+
+            .nav-stack {
+                flex-direction: row;
+                width: 100%;
+                justify-content: space-around;
+                align-items: center;
+                gap: 5px;
+            }
+
+            .nav-item {
+                padding: 12px;
+                flex: 1;
+                justify-content: center;
+                border-radius: 12px;
+            }
+
+            .logout-btn {
+                margin-top: 0;
+                border-top: none;
+                padding-top: 12px;
+                border-radius: 12px;
+            }
+
+            .main-content {
+                margin-left: 0;
+                padding: 80px 20px 100px; 
+            }
+
+            .page-header h1 { font-size: 2.2rem; text-align: center; }
+            .page-header p { text-align: center; }
+
+            .video-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="mobile-top-nav">
+        <img src="" class="floating-avatar" id="mobile-profile-pic">
+    </div>
+
+    <nav class="sidebar">
+        <div class="profile-section">
+            <img src="" id="sidebar-logo" class="user-logo" alt="Profile">
+            <div class="user-name-sidebar" id="sidebar-username">USER</div>
+        </div>
+        
+        <div class="nav-stack">
+            <a href="index.html" class="nav-item">
+                <i data-lucide="layout-grid"></i>
+                <span class="nav-label">Dashboard</span>
+            </a>
+            <a href="habits.html" class="nav-item">
+                <i data-lucide="check-circle"></i>
+                <span class="nav-label">Habits</span>
+            </a>
+            <a href="analytics.html" class="nav-item">
+                <i data-lucide="flame"></i>
+                <span class="nav-label">Analytics</span>
+            </a>
+            <a href="history.html" class="nav-item">
+                <i data-lucide="calendar"></i>
+                <span class="nav-label">History</span>
+            </a>
+            <a href="settings.html" class="nav-item">
+                <i data-lucide="settings"></i>
+                <span class="nav-label">Settings</span>
+            </a>
+            <a href="motivation.html" class="nav-item active">
+                <i data-lucide="clapperboard"></i>
+                <span class="nav-label">Clips</span>
+            </a>
+
+            <a onclick="logout()" class="nav-item logout-btn">
+                <i data-lucide="power"></i>
+                <span class="nav-label">Logout</span>
+            </a>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <div class="page-header">
+            <h1>Motivation Vault</h1>
+            <p style="color: var(--text-sub);">Fuel your discipline with curated wisdom.</p>
+        </div>
+
+        <div class="video-grid" id="mainGrid"></div>
+    </main>
+
+    <script>
+        lucide.createIcons();
+
+        const videos = [
+            { id: "PZ7lDrwYdZc", tag: "Habits", title: "Atomic Habits: 1% Better Every Day" },
+            { id: "vH0nP4NzS9M", tag: "Discipline", title: "The Philosophy of Self-Discipline" },
+            { id: "m5yCOSHeYn4", tag: "Success", title: "Morning Habits of Top Performers" },
+            { id: "ZXsQAXx_ao0", tag: "Action", title: "Stop Procrastinating: The 5 Second Rule" },
+            { id: "X4nGU4DZUwE", tag: "Focus", title: "You Owe it to You in 2026" },
+            { id: "yIz-I2C1eOw", tag: "Mindset", title: "Powerful Mindset Shift" },
+            { id: "dEU2ibHQnjM", tag: "Wisdom", title: "Open Your Eyes" },
+            { id: "_gemIcxuDDY", tag: "Comeback", title: "The Legendary Comeback" }
+        ];
+
+        function renderVideos() {
+            const grid = document.getElementById('mainGrid');
+            grid.innerHTML = videos.map(v => `
+                <div class="video-card">
+                    <div class="iframe-wrapper">
+                        <iframe 
+                            src="https://www.youtube-nocookie.com/embed/${v.id}?rel=0" 
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+                            allowfullscreen>
+                        </iframe>
+                    </div>
+                    <div class="video-details">
+                        <span class="video-tag">${v.tag}</span>
+                        <h4 class="video-title">${v.title}</h4>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function syncApp() {
+            const savedTheme = localStorage.getItem('hp_theme') || 'dark';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+
+            const savedName = localStorage.getItem('hp_name') || "Champion";
+            const savedPic = localStorage.getItem('hp_pic') || "https://via.placeholder.com/150";
+            
+            document.getElementById('sidebar-username').innerText = savedName;
+            document.getElementById('sidebar-logo').src = savedPic;
+            
+            const mobilePic = document.getElementById('mobile-profile-pic');
+            if(mobilePic) mobilePic.src = savedPic;
+
+            renderVideos();
+        }
+
+        function logout() {
+            if(confirm("Exit HabitPro?")) {
+                localStorage.removeItem('hp_logged_in');
+                window.location.href = 'index.html';
+            }
+        }
+
+        window.onload = syncApp;
+    </script>
+</body>
+</html>

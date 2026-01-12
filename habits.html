@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HabitPro | Habits</title>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary: #7c3aed;
+            --primary-gradient: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%);
+            --bg-body: #060813;
+            --sidebar-bg: #111827;
+            --card-bg: #111827;
+            --text-main: #f8fafc;
+            --text-dim: #94a3b8;
+            --border: rgba(255, 255, 255, 0.08);
+            --sidebar-width: 280px;
+            --logout-red: #ef4444;
+        }
+
+        [data-theme='light'] {
+            --bg-body: #f8faff;
+            --sidebar-bg: #ffffff;
+            --card-bg: #ffffff;
+            --text-main: #1a1a1a;
+            --text-dim: #64748b;
+            --border: rgba(0, 0, 0, 0.05);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: var(--bg-body);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+        }
+
+        /* --- MOBILE FLOATING PFP --- */
+        .mobile-pfp-container {
+            display: none; /* Hidden on Large Screens */
+            position: fixed;
+            top: 15px;
+            left: 15px;
+            z-index: 2000;
+        }
+
+        .mobile-pfp {
+            width: 45px;
+            height: 45px;
+            border-radius: 14px;
+            border: 2px solid var(--primary);
+            object-fit: cover;
+            box-shadow: 0 4px 15px rgba(124, 58, 237, 0.3);
+            animation: floatUpDown 3s ease-in-out infinite;
+        }
+
+        @keyframes floatUpDown {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+
+        /* --- UNIFIED SIDEBAR (RESPONSIVE) --- */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: var(--sidebar-bg);
+            display: flex;
+            flex-direction: column;
+            padding: 40px 20px;
+            position: fixed;
+            height: 100vh;
+            border-right: 1px solid var(--border);
+            z-index: 1000;
+        }
+
+        .profile-section {
+            text-align: center;
+            margin-bottom: 40px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .user-logo {
+            width: 85px;
+            height: 85px;
+            border-radius: 24px;
+            object-fit: cover;
+            border: 2px solid var(--primary);
+            margin-bottom: 12px;
+            padding: 2px;
+        }
+
+        .user-name-sidebar {
+            font-weight: 800;
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .nav-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            flex-grow: 1;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 14px 20px;
+            text-decoration: none;
+            color: var(--text-dim);
+            font-weight: 700;
+            border-radius: 18px;
+            transition: background 0.2s ease, color 0.2s ease;
+        }
+
+        .nav-item:hover, .nav-item.active {
+            background: rgba(124, 58, 237, 0.1);
+            color: var(--primary);
+        }
+
+        .logout-container {
+            margin-top: auto;
+            border-top: 1px solid var(--border);
+            padding-top: 20px;
+        }
+
+        .logout-btn {
+            color: var(--logout-red);
+            text-decoration: none;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 14px 20px;
+            border-radius: 18px;
+            transition: 0.2s;
+        }
+
+        .logout-btn:hover { background: rgba(239, 68, 68, 0.08); }
+
+        /* --- MAIN CONTENT --- */
+        .main-content {
+            margin-left: var(--sidebar-width);
+            padding: 50px;
+            width: 100%;
+        }
+
+        .manager-header h1 { font-size: 3.5rem; font-weight: 900; letter-spacing: -3px; margin-bottom: 10px; }
+
+        .add-habit-card {
+            background: var(--card-bg);
+            padding: 40px;
+            border-radius: 35px;
+            border: 1px solid var(--border);
+            margin-bottom: 40px;
+        }
+
+        .icon-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(50px, 1fr)); gap: 12px; margin: 20px 0; }
+        .icon-option {
+            width: 50px; height: 50px; display: flex; align-items: center; justify-content: center;
+            font-size: 1.5rem; cursor: pointer; border-radius: 15px; border: 1px solid var(--border);
+            background: var(--bg-body); transition: 0.3s;
+        }
+        .icon-option.selected { background: var(--primary); color: white; transform: scale(1.1); border-color: transparent; }
+
+        .input-group { display: flex; gap: 15px; margin-top: 20px; }
+        .modern-input {
+            flex: 1; padding: 18px 25px; border-radius: 20px; border: 1px solid var(--border);
+            background: var(--bg-body); color: var(--text-main); font-weight: 600; outline: none;
+        }
+
+        .btn-manifest {
+            background: var(--primary-gradient); color: white; border: none; padding: 0 40px;
+            border-radius: 20px; font-weight: 800; cursor: pointer; box-shadow: 0 10px 20px rgba(124, 58, 237, 0.3);
+        }
+
+        .habit-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+        .habit-card {
+            background: var(--card-bg); padding: 25px; border-radius: 30px; border: 1px solid var(--border);
+            position: relative; overflow: hidden; transition: 0.3s;
+        }
+        .habit-card:hover { border-color: var(--primary); transform: translateY(-5px); }
+        
+        .progress-bar { height: 8px; background: var(--bg-body); border-radius: 10px; margin: 15px 0; overflow: hidden; }
+        .progress-fill { height: 100%; background: var(--primary-gradient); transition: width 1s ease; }
+
+        .btn-delete { background: none; border: none; color: #ff4757; font-weight: 700; cursor: pointer; font-size: 0.8rem; }
+
+        /* === TABLET & MOBILE RESPONSIVENESS === */
+        @media (max-width: 1024px) {
+            .mobile-pfp-container { display: block; } /* Show floating PFP on small screens */
+
+            .sidebar {
+                width: 100%; height: 75px; bottom: 0; top: auto; left: 0;
+                flex-direction: row; padding: 0 10px; border-right: none;
+                border-top: 1px solid var(--border);
+                border-radius: 20px 20px 0 0;
+            }
+            .profile-section, .nav-label { display: none; }
+            
+            .nav-stack { 
+                flex-direction: row; 
+                width: 100%; 
+                justify-content: space-around; 
+                align-items: center; 
+                gap: 0; 
+            }
+            
+            .logout-container { 
+                margin-top: 0; 
+                border-top: none; 
+                padding-top: 0; 
+                display: flex; 
+                align-items: center; 
+            }
+            
+            .nav-item, .logout-btn { padding: 12px; justify-content: center; border-radius: 12px; }
+            
+            .main-content { 
+                margin-left: 0; 
+                padding: 80px 20px 100px 20px; /* Added top padding to make space for floating PFP */
+            }
+            
+            .manager-header h1 { font-size: 2.5rem; text-align: center; }
+            .manager-header p { text-align: center; }
+            .input-group { flex-direction: column; }
+            .btn-manifest { height: 60px; width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="mobile-pfp-container">
+        <img id="mobile-pfp" src="https://via.placeholder.com/150" class="mobile-pfp">
+    </div>
+
+    <aside class="sidebar">
+        <div class="profile-section">
+            <img id="sidebar-pfp" src="https://via.placeholder.com/150" class="user-logo">
+            <h3 id="sidebar-name" class="user-name-sidebar">Champion</h3>
+        </div>
+        
+        <nav class="nav-stack">
+            <a href="index.html" class="nav-item"><i data-lucide="layout-dashboard"></i><span class="nav-label">Dashboard</span></a>
+            <a href="habits.html" class="nav-item active"><i data-lucide="check-circle-2"></i><span class="nav-label">Habits</span></a>
+            <a href="analytics.html" class="nav-item"><i data-lucide="flame"></i><span class="nav-label">Analytics</span></a>
+            <a href="history.html" class="nav-item"><i data-lucide="calendar-days"></i><span class="nav-label">History</span></a>
+            <a href="settings.html" class="nav-item"><i data-lucide="settings"></i><span class="nav-label">Settings</span></a>
+            <a href="motivation.html" class="nav-item"><i data-lucide="clapperboard"></i><span class="nav-label">Clips</span></a>
+            
+            <div class="logout-container">
+                <a href="#" onclick="logout()" class="logout-btn">
+                    <i data-lucide="power"></i>
+                    <span class="nav-label">Logout</span>
+                </a>
+            </div>
+        </nav>
+    </aside>
+
+    <main class="main-content">
+        <div class="manager-header">
+            <h1>Habit <span style="color:var(--primary)">Command</span></h1>
+            <p style="color:var(--text-dim); font-weight: 600;">Build the version of yourself you've always imagined.</p>
+        </div>
+
+        <div class="add-habit-card">
+            <h3 style="margin-bottom: 15px;">1. Select Icon</h3>
+            <div class="icon-grid" id="iconPicker"></div>
+            
+            <h3 style="margin-top: 25px;">2. Habit Name</h3>
+            <div class="input-group">
+                <input type="text" id="habitInput" class="modern-input" placeholder="e.g., Read for 30 mins...">
+                <button class="btn-manifest" onclick="addNewHabit()">MANIFEST</button>
+            </div>
+        </div>
+
+        <h2 style="margin-bottom: 25px;">Active Missions</h2>
+        <div id="habitList" class="habit-grid"></div>
+    </main>
+
+<script>
+    lucide.createIcons();
+    const MASTER_KEY = 'habitPro_MasterData';
+    const DEFAULT_ICONS = ['🎯', '🧘', '💧', '🏃', '📚', '💻', '🍎', '🏋🏽', '🔥', '💪🏼', '🎧', '😴', '🚶', '🌱', '📈', '💰', '✍🏻', '💡'];
+    let selectedIcon = '🎯';
+
+    function syncApp() {
+        const pic = localStorage.getItem('hp_pic');
+        const name = localStorage.getItem('hp_name') || 'Champion';
+        const theme = localStorage.getItem('hp_theme') || 'dark';
+
+        document.documentElement.setAttribute('data-theme', theme);
+        
+        // Sync both sidebar and mobile floating PFP
+        if (pic) {
+            document.getElementById('sidebar-pfp').src = pic;
+            document.getElementById('mobile-pfp').src = pic;
+        }
+        document.getElementById('sidebar-name').innerText = name;
+    }
+
+    function setupIconPicker() {
+        const picker = document.getElementById('iconPicker');
+        picker.innerHTML = DEFAULT_ICONS.map(icon => `
+            <div class="icon-option ${icon === selectedIcon ? 'selected' : ''}" 
+                 onclick="selectIcon(this, '${icon}')">
+                ${icon}
+            </div>
+        `).join('');
+    }
+
+    function selectIcon(el, icon) {
+        document.querySelectorAll('.icon-option').forEach(opt => opt.classList.remove('selected'));
+        el.classList.add('selected');
+        selectedIcon = icon;
+    }
+
+    function addNewHabit() {
+        const name = document.getElementById('habitInput').value.trim();
+        if (!name) return;
+
+        let habits = JSON.parse(localStorage.getItem(MASTER_KEY)) || [];
+        habits.push({ 
+            id: 'h-' + Date.now(), 
+            name: name, 
+            icon: selectedIcon, 
+            history: [] 
+        });
+
+        localStorage.setItem(MASTER_KEY, JSON.stringify(habits));
+        document.getElementById('habitInput').value = '';
+        confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 }, colors: ['#7c3aed', '#ffffff'] });
+        renderHabits();
+    }
+
+    function renderHabits() {
+        const habits = JSON.parse(localStorage.getItem(MASTER_KEY)) || [];
+        const container = document.getElementById('habitList');
+        
+        if (habits.length === 0) {
+            container.innerHTML = `<p style="color:var(--text-dim)">Your command center is empty. Manifest a habit!</p>`;
+            return;
+        }
+
+        const daysInMonth = 30; 
+
+        container.innerHTML = habits.map(h => {
+            const count = h.history ? h.history.length : 0;
+            const percent = Math.min(Math.round((count / daysInMonth) * 100), 100);
+
+            return `
+                <div class="habit-card">
+                    <div style="font-size: 2rem; margin-bottom: 10px;">${h.icon}</div>
+                    <h3 style="font-weight: 800; margin-bottom: 5px;">${h.name}</h3>
+                    <p style="color: var(--text-dim); font-size: 0.85rem; font-weight: 600;">Strength: ${percent}%</p>
+                    
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: ${percent}%"></div>
+                    </div>
+                    
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 15px;">
+                        <span style="font-size: 0.8rem; font-weight: 700; color: var(--primary)">${count} Days Total</span>
+                        <button class="btn-delete" onclick="deleteHabit('${h.id}')">End Mission</button>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    function deleteHabit(id) {
+        if(!confirm("Are you sure you want to end this habit mission?")) return;
+        let habits = JSON.parse(localStorage.getItem(MASTER_KEY)) || [];
+        habits = habits.filter(h => h.id !== id);
+        localStorage.setItem(MASTER_KEY, JSON.stringify(habits));
+        renderHabits();
+    }
+
+    function logout() {
+        if(confirm("Logout from HabitPro?")) { 
+            localStorage.removeItem('hp_logged_in'); 
+            location.href = "login.html"; 
+        }
+    }
+
+    window.onload = () => {
+        syncApp();
+        setupIconPicker();
+        renderHabits();
+    };
+</script>
+</body>
+</html>
